@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampann Bank</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #f1f4f8;
+    color: #16222f;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar {
+    background: #0b2545;
+    color: #fff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px;
+    background: #14a37f;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 22px;
+  }
+  .brand h1 { font-size: 20px; }
+  .brand p { font-size: 12px; color: #9ab3cc; }
+
+  nav { display: flex; gap: 8px; }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid #27486e;
+    color: #cfe0ef;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: #163a5f; }
+  .nav-btn.active { background: #14a37f; border-color: #14a37f; color: #fff; }
+
+  /* ---------- LAYOUT ---------- */
+  main { max-width: 900px; margin: 28px auto; padding: 0 20px 90px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 { font-size: 18px; margin-bottom: 4px; }
+  .card .sub { font-size: 13px; color: #6b7f93; margin-bottom: 18px; }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    background: linear-gradient(135deg, #0b2545, #14558a);
+    color: #fff;
+    border-radius: 16px;
+    padding: 40px 32px;
+    margin-bottom: 20px;
+  }
+  .hero h2 { font-size: 27px; margin-bottom: 10px; }
+  .hero p { color: #c7dbec; max-width: 520px; line-height: 1.6; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .tile { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 20px; }
+  .tile span { font-size: 22px; }
+  .tile h3 { font-size: 15px; margin: 10px 0 6px; }
+  .tile p { font-size: 13px; color: #6b7f93; line-height: 1.5; }
+
+  /* ---------- FORMS ---------- */
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d3dbe5;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 15px;
+    background: #fbfcfe;
+  }
+  input:focus, select:focus { outline: 2px solid #14a37f; border-color: #14a37f; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .btn {
+    background: #14a37f;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #108468; }
+  .btn.grey { background: #536b82; }
+  .btn.grey:hover { background: #41566a; }
+
+  /* ---------- MESSAGE ---------- */
+  .msg { font-size: 14px; padding: 11px 14px; border-radius: 8px; margin-top: 14px; display: none; }
+  .msg.show { display: block; }
+  .msg.ok { background: #e6f7f1; color: #0b6b52; border: 1px solid #b9e6d7; }
+  .msg.err { background: #fdecec; color: #a32020; border: 1px solid #f5c6c6; }
+
+  /* ---------- APPROVAL ---------- */
+  .approve-head {
+    font-size: 13px; font-weight: 700; color: #8a5b00;
+    margin: 22px 0 10px;
+  }
+  .pending-item {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    border: 1px solid #f3dcae;
+    border-left: 4px solid #f0a92b;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    background: #fffdf5;
+  }
+  .pending-item strong { display: block; font-size: 15px; margin-bottom: 3px; }
+  .pending-item small { color: #6b7f93; font-size: 12px; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-sm {
+    border: none; padding: 9px 18px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; cursor: pointer; color: #fff;
+  }
+  .btn-ok { background: #14a37f; }
+  .btn-no { background: #d14343; }
+
+  /* ---------- CHAT ---------- */
+  #chatToggle {
+    position: fixed; right: 24px; bottom: 24px;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #14a37f; color: #fff;
+    border: none; font-size: 25px; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(11,37,69,.3);
+  }
+  #chatBox {
+    position: fixed; right: 24px; bottom: 94px;
+    width: 350px; max-width: calc(100vw - 48px);
+    background: #fff;
+    border: 1px solid #dfe5ec;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(11,37,69,.22);
+    display: none;
+    overflow: hidden;
+  }
+  #chatBox.open { display: block; }
+  .chat-head { background: #0b2545; color: #fff; padding: 14px 16px; }
+  .chat-head h3 { font-size: 15px; }
+  .chat-head p { font-size: 11px; color: #9ab3cc; margin-top: 2px; }
+  #chatMsgs { height: 320px; overflow-y: auto; padding: 14px; background: #f7f9fb; }
+  .bubble {
+    max-width: 85%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+  }
+  .bubble.bot  { background: #fff; border: 1px solid #e3e8ef; }
+  .bubble.user { background: #14a37f; color: #fff; margin-left: auto; }
+  .bubble.ask  { background: #fffdf5; border: 1px solid #f3dcae; }
+
+  #typing { display: none; padding: 0 14px 10px; }
+  #typing span {
+    display: inline-block; width: 7px; height: 7px; margin-right: 4px;
+    background: #9ab3cc; border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+  #typing span:nth-child(2) { animation-delay: .2s; }
+  #typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
+
+  .chat-foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eceff3; }
+  .chat-foot input { margin: 0; }
+  .chat-foot button { background: #14a37f; color: #fff; border: none; width: 44px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">&#127974;</div>
+    <div>
+      <h1>Sampann Bank</h1>
+      <p>Aapka bharosa, aapka bank</p>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" onclick="showPage('home', this)">Home</button>
+    <button class="nav-btn" onclick="showPage('account', this)">Create Account</button>
+    <button class="nav-btn" onclick="showPage('transaction', this)">Transaction</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section id="home" class="page active">
+    <div class="hero">
+      <h2>Welcome to Sampann Bank</h2>
+      <p>Account kholiye, paise ka lenden kijiye. Har transaction approval ke baad hota hai. Koi sawaal ho to neeche chat button dabaiye.</p>
+    </div>
+
+    <div class="grid">
+      <div class="tile">
+        <span>&#128179;</span>
+        <h3>Savings Account</h3>
+        <p>Minimum balance Rs 1000. Interest 3.5% per year.</p>
+      </div>
+      <div class="tile">
+        <span>&#128274;</span>
+        <h3>Safe Transactions</h3>
+        <p>Credit aur debit approval ke baad hi hota hai.</p>
+      </div>
+      <div class="tile">
+        <span>&#127974;</span>
+        <h3>Loans</h3>
+        <p>Home loan 8.5%, personal loan 11% per year.</p>
+      </div>
+      <div class="tile">
+        <span>&#128222;</span>
+        <h3>Helpline</h3>
+        <p>1800-123-4567 | Mon-Fri, 10 AM to 5 PM</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CREATE ACCOUNT ================= -->
+  <section id="account" class="page">
+
+    <div class="card">
+      <h2>Open a new account</h2>
+      <p class="sub">Details bhariye, account number turant mil jayega.</p>
+
+      <div class="row">
+        <div>
+          <label>Full name</label>
+          <input id="name" placeholder="Shivani Gupta">
+        </div>
+        <div>
+          <label>Email</label>
+          <input id="email" placeholder="shivani@email.com">
+        </div>
+      </div>
+
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Password">
+
+      <button class="btn" onclick="createAccount()">Create Account</button>
+      <div class="msg" id="accountMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Close an account</h2>
+      <p class="sub">Account band ho jayega, transaction history safe rahegi.</p>
+
+      <label>Account number</label>
+      <input id="closeNumber" placeholder="1001">
+
+      <button class="btn grey" onclick="closeAccount()">Close Account</button>
+      <div class="msg" id="closeMsg"></div>
+    </div>
+
+  </section>
+
+  <!-- ================= TRANSACTION ================= -->
+  <section id="transaction" class="page">
+
+    <div class="card">
+      <h2>New transaction</h2>
+      <p class="sub">Request bhejne ke baad approval chahiye. Tab tak paisa nahi hilega.</p>
+
+      <div class="row">
+        <div>
+          <label>Account number</label>
+          <input id="txnNumber" placeholder="1001">
+        </div>
+        <div>
+          <label>Type</label>
+          <select id="txnType">
+            <option value="credit">Credit (paisa jama)</option>
+            <option value="debit">Debit (paisa nikalo)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Amount</label>
+      <input id="txnAmount" type="number" placeholder="5000">
+
+      <button class="btn" onclick="doTransaction()">Submit</button>
+      <div class="msg" id="txnMsg"></div>
+
+      <!-- approval wahi yahan dikhega -->
+      <div id="pendingArea"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ================= CHAT ================= -->
+<button id="chatToggle" onclick="toggleChat()">&#128172;</button>
+
+<div id="chatBox">
+  <div class="chat-head">
+    <h3>Sampann Assistant</h3>
+    <p>Bank ki jankari poochhiye</p>
+  </div>
+
+  <div id="chatMsgs">
+    <div class="bubble bot">Namaste! Main Sampann Bank ki assistant hoon. Timing, charges, loan ya interest ke bare me poochh sakti hain.</div>
+  </div>
+
+  <div id="typing"><span></span><span></span><span></span></div>
+
+  <div class="chat-foot">
+    <input id="chatInput" placeholder="Apna sawaal likhiye..." onkeydown="if(event.key==='Enter') sendChat()">
+    <button onclick="sendChat()">&#10148;</button>
+  </div>
+</div>
+
+<script>
+
+// request bhejne wala user, aur approve karne wala - dono alag hone chahiye
+const USER_ID = 1;
+const ADMIN_ID = 2;
+
+
+// nav button se page badalna
+function showPage(id, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  if (id === "transaction") loadPending();
+}
+
+// message dikhane ka chhota kaam
+function showMsg(boxId, text, ok) {
+  const box = document.getElementById(boxId);
+  box.textContent = text;
+  box.className = "msg show " + (ok ? "ok" : "err");
+}
+
+// server ko JSON bhejna
+async function post(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+
+// ---------- 1. naya account ----------
+async function createAccount() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  if (!name || !email || !password) {
+    showMsg("accountMsg", "Please fill all fields.", false);
+    return;
+  }
+
+  const data = await post("/create-account", { name, email, password });
+  showMsg("accountMsg", data.message, true);
+}
+
+
+// ---------- 2. account band karo ----------
+async function closeAccount() {
+  const account_number = document.getElementById("closeNumber").value;
+
+  if (!account_number) {
+    showMsg("closeMsg", "Account number daaliye.", false);
+    return;
+  }
+
+  const data = await post("/close-account", { account_number });
+  showMsg("closeMsg", data.message, true);
+}
+
+
+// ---------- 3. credit / debit ki request ----------
+async function doTransaction() {
+  const account_number = document.getElementById("txnNumber").value;
+  const type = document.getElementById("txnType").value;
+  const amount = document.getElementById("txnAmount").value;
+
+  if (!account_number || !amount) {
+    showMsg("txnMsg", "Account number aur amount daaliye.", false);
+    return;
+  }
+
+  const data = await post("/transaction", {
+    account_number, type, amount, user_id: USER_ID
+  });
+
+  showMsg("txnMsg", data.message, true);
+  loadPending();
+}
+
+
+// ---------- 4. approval wahi form ke neeche dikhao ----------
+async function loadPending() {
+  const area = document.getElementById("pendingArea");
+
+  const res = await fetch("/pending");
+  const all = await res.json();
+
+  // chat wali (info) request chat me dikhti hai, yahan nahi
+  const rows = all.filter(r => r.type !== "info");
+
+  if (rows.length === 0) {
+    area.innerHTML = "";
+    return;
+  }
+
+  area.innerHTML =
+    '<p class="approve-head">APPROVAL PENDING</p>' +
+    rows.map(r => `
+      <div class="pending-item">
+        <div>
+          <strong>${r.type.toUpperCase()} &mdash; Rs ${r.amount}</strong>
+          <small>Request #${r.id}</small>
+        </div>
+        <div class="btn-row">
+          <button class="btn-sm btn-ok" onclick="decide(${r.id}, 'approve')">Approve</button>
+          <button class="btn-sm btn-no" onclick="decide(${r.id}, 'reject')">Reject</button>
+        </div>
+      </div>
+    `).join("");
+}
+
+
+// ---------- 5. approve / reject ----------
+async function decide(txn_id, action) {
+  const data = await post("/decide", { txn_id, admin_id: ADMIN_ID, action });
+  showMsg("txnMsg", data.message, true);
+  loadPending();
+}
+
+
+// ---------- CHAT ----------
+
+function toggleChat() {
+  document.getElementById("chatBox").classList.toggle("open");
+}
+
+function addChat(who, text) {
+  const box = document.getElementById("chatMsgs");
+  const div = document.createElement("div");
+  div.className = "bubble " + who;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+// chat ke andar approve / reject ka button
+function addChatButtons(txn_id) {
+  const box = document.getElementById("chatMsgs");
+  const div = document.createElement("div");
+  div.className = "bubble ask";
+  div.innerHTML = `
+    <div class="btn-row">
+      <button class="btn-sm btn-ok" onclick="chatDecide(${txn_id}, 'approve', this)">Approve</button>
+      <button class="btn-sm btn-no" onclick="chatDecide(${txn_id}, 'reject', this)">Reject</button>
+    </div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function chatDecide(txn_id, action, btn) {
+  btn.closest(".bubble").remove();     // button hata do
+
+  const data = await post("/decide", { txn_id, admin_id: ADMIN_ID, action });
+  addChat("bot", data.chat_reply || data.message);
+}
+
+async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const question = input.value.trim();
+  if (!question) return;
+
+  addChat("user", question);
+  input.value = "";
+  document.getElementById("typing").style.display = "block";
+
+  const data = await post("/chat", {
+    question, user_id: USER_ID, thread_id: "chat1"
+  });
+
+  document.getElementById("typing").style.display = "none";
+  addChat("bot", data.reply);
+
+  // sensitive sawaal tha - approval ka button dikha do
+  if (data.txn_id > 0) addChatButtons(data.txn_id);
+}
+
+</script>
+</body>
+</html>
