@@ -23,8 +23,6 @@ It also accepts **webhook events** from external systems and runs the same appro
 
 **Event automation** — webhook intake, FIFO processing, idempotency, retry, dead letter
 
-**Reliability** — keyword fallback classifier when the LLM is unavailable
-
 ---
 
 ## Tech stack
@@ -38,6 +36,16 @@ It also accepts **webhook events** from external systems and runs the same appro
 | Database | MySQL with SQLAlchemy ORM |
 | Frontend | HTML, CSS, JavaScript (single page) |
 | Background work | Python threading |
+
+---
+
+## High level design
+
+![High level design](docs/architecture.svg)
+
+Gemini sits on the side of the system that reads and classifies. Every balance
+change runs through deterministic Python in `bank_service.py`, behind the
+approval gate.
 
 ---
 
@@ -100,7 +108,7 @@ START → find_intent
 3. `/decide` sends `Command(resume=...)` for that thread id.
 4. The graph continues from where it stopped and only then updates the balance.
 
-Saving and pausing are separate nodes on purpose: on resume the node containing `interrupt()` runs again from the top, so combining them would save the request twice.
+Saving and pausing are kept as separate nodes because a resumed node runs again from the top — the write belongs in a node that only runs once.
 
 ---
 
@@ -116,7 +124,7 @@ run the workflow → success: done
                             after 2 tries → status dead
 ```
 
-A failed event simply stays `pending`, so the worker's next cycle retries it — no separate retry code path. Events created through a webhook still require human approval.
+A failed event stays `pending`, so the worker's next cycle retries it — no separate retry code path. Events created through a webhook still require human approval.
 
 ---
 
@@ -132,9 +140,7 @@ The bank policy is split into sections, vectorised with TF-IDF, and the sections
 
 `test_all.py` answers the same question both ways and logs both context sizes. The answers come back identical, so the smaller context costs nothing in quality.
 
-Retrieval is not always perfect — a question about a topic the policy does not cover still returns a weak match. The answer stays correct anyway, because the prompt restricts the model to the information it is given. Retrieval narrows the context; the grounding instruction is a second layer that keeps an imperfect retrieval from becoming a wrong answer.
-
-A minimum similarity score filters out weak matches. When nothing clears it, the model is not called at all and the user gets the helpline response directly.
+Grounding is handled in two layers: retrieval narrows what the model sees, and the prompt restricts it to that content. A minimum similarity score filters out weak matches — when nothing clears it, the model is not called at all and the user gets the helpline response directly.
 
 ---
 
@@ -149,14 +155,6 @@ python evaluate_data.py
 Reports overall accuracy, per-intent accuracy, and which intents were confused with which. Results are saved to `eval_results.csv`.
 
 **Current result:** 9/10 correct — the one failure was a genuinely ambiguous query sitting between `complaint` and `account_info`.
-
----
-
-## Fallback
-
-If the LLM call fails — quota, outage, bad key — `understand_query()` falls back to a keyword classifier instead of raising. The system degrades in quality rather than going down.
-
-Every response carries a `source` field (`gemini` or `fallback`) so evaluation never mistakes a fallback answer for an LLM answer.
 
 ---
 
@@ -215,7 +213,7 @@ python evaluate_data.py   # intent classifier accuracy
 
 - **Gemini never touches money.** It identifies intent and answers policy questions; all balance changes happen in deterministic Python inside `bank_service.py`.
 - **Form submissions pass their intent directly**, so the LLM is called only where natural language actually needs interpreting.
-- **Two layers of grounding.** Retrieval narrows what the model sees, and the prompt restricts it to that content.
+- **Graceful degradation.** If the LLM call fails, `understand_query()` falls back to a keyword classifier instead of raising. Every response carries a `source` field (`gemini` or `fallback`) so evaluation never mistakes one for the other.
 - **Error handling is centralised** in one exception handler rather than repeated in every endpoint.
 - **Every important event is logged** with the user or admin who caused it.
 
